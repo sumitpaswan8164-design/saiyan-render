@@ -33,6 +33,9 @@ ap.add_argument("--push", type=float, default=1.4, help="metres the camera creep
 ap.add_argument("--lens", type=float, default=85.0)
 ap.add_argument("--emission", type=float, default=0.8)
 ap.add_argument("--roll", type=float, default=0.0, help="degrees the card is rolled in its own plane")
+ap.add_argument("--key", type=float, default=1.75, help="the one shadow-casting sun; 0 leaves only sky light")
+ap.add_argument("--silhouette", action="store_true",
+                help="multiply the card's colour down to a dark shape: the opening shot, back-lit")
 ap.add_argument("--card-offset", type=int, default=0,
                 help="scene frame N reads card N+offset; only needed when the card files are numbered from 1 but "
                      "the render runs on absolute frames")
@@ -59,7 +62,7 @@ gm = P.tex_mat("power_ground", "dry_ground_01", "#a08a63", contrast=0.95, size=4
 ground.data.materials.append(gm)
 
 # ---- one key sun that casts the only shadows, one fill that casts none ----
-K.sun(200, 34, 1.75, color="#ffeacb", angle=2.5, name="key")
+K.sun(200, 34, a.key, color="#ffeacb", angle=2.5, name="key")
 K.sun(20, 26, 0.8, color="#bcd4ff", angle=70, name="fill", shadow=False)
 
 # ---- camera: eye level, straight on, 50 mm, vertical ----
@@ -148,15 +151,26 @@ def card_plane(path, name, behind=False, emis=None):
     tex.image = img
     tex.extension = "CLIP"
     tex.interpolation = "Linear"
+    color_out = tex.outputs["Color"]
+    if a.silhouette:
+        # a card is lit from the front, so "back-lit" means: take its own colour away and leave a shape against the
+        # sky. Mixing toward near-black (rather than multiplying) keeps the shape neutral instead of a dark red gi.
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        mix.blend_type = "MIX"
+        mix.inputs[0].default_value = 0.985
+        mix.inputs[7].default_value = (0.015, 0.015, 0.02, 1.0)
+        nt.links.new(tex.outputs["Color"], mix.inputs[6])
+        color_out = mix.outputs[2]
     if a.card_offset:
         tex.image_user.frame_offset = a.card_offset
         tex.image_user.frame_duration = 100000
         tex.image_user.frame_start = 0
         tex.image_user.use_cyclic = False
         print("CARD OFFSET", a.card_offset, "-> scene frame N reads card", a.card_offset, "+ N")
-    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    nt.links.new(color_out, bsdf.inputs["Base Color"])
     nt.links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
-    nt.links.new(tex.outputs["Color"], bsdf.inputs["Emission Color"])
+    nt.links.new(color_out, bsdf.inputs["Emission Color"])
     bsdf.inputs["Emission Strength"].default_value = a.emission if emis is None else emis
     bsdf.inputs["Roughness"].default_value = 0.85
     bsdf.inputs["Specular IOR Level"].default_value = 0.08

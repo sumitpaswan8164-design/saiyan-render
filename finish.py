@@ -15,6 +15,9 @@ from bloom import bloom
 # same place every time, so the escalation is the only thing changing (BEAT_SHEET rule)
 TEXT_Y = 0.845          # fraction of frame height, from the top
 TEXT_SIZE = 0.042       # fraction of frame height
+TEXT_MAX_W = 0.86       # the name is tracked caps and can outrun a 1080 px frame: shrink until it fits
+TITLE_Y = 0.30          # the opening question, centred on the top third
+TITLE_SIZE = 0.072
 TEXT_COLOR = (255, 255, 255)
 TEXT_SHADOW = (0, 0, 0)
 FONTS = [
@@ -41,24 +44,65 @@ def _font(px):
     return ImageFont.load_default(size=px)
 
 
+def _tracked(d, text, px, track_ratio=0.16):
+    """widths of each glyph plus the spacing between them, at this size"""
+    f = _font(px)
+    track = int(px * track_ratio)
+    widths = [d.textlength(c, font=f) for c in text]
+    return f, widths, track, sum(widths) + track * (len(text) - 1)
+
+
+def _fit(d, text, start_px, max_w):
+    """tracked capitals are wide, and a form name must not run off a 1080 px frame: shrink until it fits"""
+    px = start_px
+    while px > 8:
+        f, widths, track, total = _tracked(d, text, px)
+        if total <= max_w:
+            return f, widths, track, total, px
+        px = int(px * 0.94)
+    f, widths, track, total = _tracked(d, text, px)
+    return f, widths, track, total, px
+
+
+def _draw_line(d, text, cx, y, f, widths, track, total, fill, shadow=None):
+    x = cx - total / 2.0
+    for i, c in enumerate(text):
+        if shadow:
+            d.text((x + 2, y + 2), c, font=f, fill=shadow)
+        d.text((x, y), c, font=f, fill=fill)
+        x += widths[i] + track
+
+
 def lower_third(im, text):
-    """tracked capitals, centred, with a shadow so it holds against sky or ground"""
+    """tracked capitals, centred, with a shadow so it holds against sky or ground — and never wider than the frame"""
     if not text:
         return im
     im = im.convert("RGB")
     d = ImageDraw.Draw(im)
     w, h = im.size
-    px = max(10, int(h * TEXT_SIZE))
-    f = _font(px)
-    track = int(px * 0.16)
-    widths = [d.textlength(c, font=f) for c in text]
-    total = sum(widths) + track * (len(text) - 1)
-    x = (w - total) / 2.0
-    y = h * TEXT_Y
-    for i, c in enumerate(text):
-        d.text((x + 2, y + 2), c, font=f, fill=TEXT_SHADOW)
-        d.text((x, y), c, font=f, fill=TEXT_COLOR)
-        x += widths[i] + track
+    f, widths, track, total, px = _fit(d, text, max(10, int(h * TEXT_SIZE)), w * TEXT_MAX_W)
+    _draw_line(d, text, w / 2.0, h * TEXT_Y, f, widths, track, total, TEXT_COLOR, TEXT_SHADOW)
+    return im
+
+
+def title_card(im, lines):
+    """the opening question: centred lines in the top third, all at one size, over the silhouette"""
+    im = im.convert("RGB")
+    d = ImageDraw.Draw(im)
+    w, h = im.size
+    px = max(12, int(h * TITLE_SIZE))
+    fits = []
+    for line in lines:                               # every line shares the size the longest one needs
+        f, widths, track, total, used = _fit(d, line, px, w * TEXT_MAX_W)
+        fits.append(used)
+        px = min(px, used)
+    metrics = [(_line,) + _fit(d, _line, px, w * TEXT_MAX_W)[:4] for _line in lines]
+    gap = int(px * 0.52)
+    block = len(metrics) * px + (len(metrics) - 1) * gap
+    y = h * TITLE_Y - block / 2.0
+    for line, f, widths, track, total in metrics:
+        _draw_line(d, line, w / 2.0, y, f, widths, track, total, TEXT_COLOR, TEXT_SHADOW)
+        y += px + gap
     return im
 
 
@@ -76,9 +120,11 @@ def main():
     os.makedirs(a.dst, exist_ok=True)
 
     text_of = None
+    title_of = None
     if a.film:
         import timeline as T
         text_of = T.text_of
+        title_of = T.title_of
 
     flash = {}
     if a.timing and os.path.exists(a.timing):
@@ -95,6 +141,10 @@ def main():
             k = int(base.split("_")[1].split(".")[0]) + a.offset
         except Exception:
             k = 0
+        if title_of is not None:
+            t = title_of(k)
+            if t:
+                im = title_card(im, t)
         if text_of is not None:
             im = lower_third(im, text_of(k))
         if k in flash and flash[k] > 0.01:

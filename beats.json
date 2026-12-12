@@ -13,9 +13,10 @@
    "card": 2.55,
    "lens": 85,
    "roll": 0.0,
-   "key": 1.3,
+   "key": 0.0,
    "emission": 0.02,
-   "note": "a dark shape against the sky: the card stops glowing."
+   "silhouette": true,
+   "note": "the key sun off, the card multiplied down to a shape, the title over it: back-lit"
   },
   {
    "i": 2,
@@ -30,6 +31,7 @@
    "roll": 0.0,
    "key": 1.75,
    "emission": 0.8,
+   "silhouette": false,
    "note": "ordinary person, lit."
   },
   {
@@ -45,6 +47,7 @@
    "roll": 0.0,
    "key": 1.75,
    "emission": 0.8,
+   "silhouette": false,
    "note": "power glowing inside an ordinary body."
   },
   {
@@ -60,6 +63,7 @@
    "roll": 0.0,
    "key": 1.75,
    "emission": 0.8,
+   "silhouette": false,
    "note": "three training poses, shaking."
   },
   {
@@ -75,6 +79,7 @@
    "roll": 0.0,
    "key": 1.75,
    "emission": 0.8,
+   "silhouette": false,
    "note": "close on the face, energy gathering."
   },
   {
@@ -90,6 +95,7 @@
    "roll": 0.0,
    "key": 1.75,
    "emission": 0.8,
+   "silhouette": false,
    "note": "hold the pre-blast frame."
   },
   {
@@ -105,6 +111,7 @@
    "roll": 0.0,
    "key": 1.75,
    "emission": 0.8,
+   "silhouette": false,
    "note": "the flash on 'boom', then gold hair, then the aura."
   },
   {
@@ -120,6 +127,7 @@
    "roll": 0.0,
    "key": 1.75,
    "emission": 0.8,
+   "silhouette": false,
    "note": "hero pose, wide. First ladder rung."
   },
   {
@@ -135,6 +143,7 @@
    "roll": -72,
    "key": 1.75,
    "emission": 0.8,
+   "silhouette": false,
    "note": "powers list: fly."
   },
   {
@@ -150,6 +159,7 @@
    "roll": -72,
    "key": 1.75,
    "emission": 0.8,
+   "silhouette": false,
    "note": "powers list: faster than the eye."
   },
   {
@@ -165,6 +175,7 @@
    "roll": 0.0,
    "key": 1.75,
    "emission": 0.8,
+   "silhouette": false,
    "note": "powers list: attacks."
   },
   {
@@ -180,6 +191,7 @@
    "roll": 0.0,
    "key": 1.75,
    "emission": 0.8,
+   "silhouette": false,
    "note": "powers list: sense energy."
   },
   {
@@ -195,6 +207,7 @@
    "roll": 0.0,
    "key": 1.75,
    "emission": 0.8,
+   "silhouette": false,
    "note": "powers list: fire gigantic blasts."
   },
   {
@@ -210,6 +223,7 @@
    "roll": 0.0,
    "key": 1.75,
    "emission": 0.8,
+   "silhouette": false,
    "note": "cut hard back to a held stare."
   },
   {
@@ -225,6 +239,7 @@
    "roll": 0.0,
    "key": 1.75,
    "emission": 0.8,
+   "silhouette": false,
    "note": "rung 2: lightning."
   },
   {
@@ -240,6 +255,7 @@
    "roll": 0.0,
    "key": 1.75,
    "emission": 0.8,
+   "silhouette": false,
    "note": "rung 3: the hair erupts, then the body sags."
   },
   {
@@ -255,6 +271,7 @@
    "roll": 0.0,
    "key": 1.75,
    "emission": 0.8,
+   "silhouette": false,
    "note": "two rungs two seconds apart: God, then Blue."
   },
   {
@@ -270,6 +287,7 @@
    "roll": 0.0,
    "key": 1.75,
    "emission": 0.8,
+   "silhouette": false,
    "note": "rung 5: calm, silver."
   },
   {
@@ -285,6 +303,7 @@
    "roll": 0.0,
    "key": 1.75,
    "emission": 0.8,
+   "silhouette": false,
    "note": "widest frame. Hold on 'disaster'."
   }
  ]

@@ -86,6 +86,8 @@ jobs:
 
       - name: render beat ${{ matrix.beat }}
         run: |
+          SIL=""
+          if [ "${{ matrix.sil }}" = "true" ]; then SIL="--silhouette"; fi
           "$BLENDER_DIR/blender" -b -y --factory-startup -P scene.py -- \
             --card "$PWD/cards" \
             --out "$PWD/frames/f_####.png" \
@@ -97,6 +99,8 @@ jobs:
             --lens "${{ matrix.lens }}" \
             --roll "${{ matrix.roll }}" \
             --emission "${{ matrix.emission }}" \
+            --key "${{ matrix.key }}" \
+            $SIL \
             --push 0
 
       - name: finish (bloom, flash, form name)

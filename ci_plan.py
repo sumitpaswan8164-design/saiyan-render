@@ -20,7 +20,8 @@ def main():
             continue
         inc.append(dict(i=b["i"], name=b["name"], beat=b["i"], f0=f0, f1=f1, frames=f1 - f0 + 1, off=f0 - 1,
                         dist=b["dist"], card=b["card"], lens=b["lens"], world=b["world"],
-                        roll=b.get("roll", 0.0), emission=b.get("emission", 0.8), key=b.get("key", 1.75)))
+                        roll=b.get("roll", 0.0), emission=b.get("emission", 0.8), key=b.get("key", 1.75),
+                        sil=b.get("silhouette", False)))
     print(json.dumps({"include": inc}))
 
 

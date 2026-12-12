@@ -32,7 +32,8 @@ def ease(x):
 # roll  : degrees the card is rolled in its own plane — how a card flies
 BEATS = [
     dict(i=1, name="silhouette", form="base", arms="ready", face="grin", dist=9.0, card=2.55, lens=85,
-         world="field", key=1.3, emission=0.02, note="a dark shape against the sky: the card stops glowing."),
+         world="field", key=0.0, emission=0.02, silhouette=True,
+         note="the key sun off, the card multiplied down to a shape, the title over it: back-lit"),
     dict(i=2, name="ordinary", form="base", arms="ready", face="grin", dist=9.0, card=2.55, lens=85,
          world="field", key=1.75, note="ordinary person, lit."),
     dict(i=3, name="hidden-power", form="base", arms="ready", face="grin", charge=0.30, dist=7.4, card=2.55,
@@ -145,7 +146,17 @@ def spec(f):
 def set_of(f):
     b, f0, f1 = beat_at(f)
     return dict(world=b["world"], dist=b["dist"], card=b["card"], lens=b["lens"], key=b.get("key", 1.75),
-                roll=b.get("roll", 0.0), emission=b.get("emission", 0.8), beat=b["i"])
+                roll=b.get("roll", 0.0), emission=b.get("emission", 0.8),
+                silhouette=b.get("silhouette", False), beat=b["i"])
+
+
+# the question the film opens on, over the silhouette (beat 1 only)
+TITLE = ["WHAT IF YOU BECAME", "A SUPER SAIYAN?"]
+TITLE_UNTIL = CUTS[1] - 1
+
+
+def title_of(f):
+    return TITLE if f <= TITLE_UNTIL else None
 
 
 def text_of(f):
@@ -169,7 +180,8 @@ def main():
     for (f0, f1), b in zip(bounds(), BEATS):
         rows.append(dict(i=b["i"], name=b["name"], f0=f0, f1=f1, frames=f1 - f0 + 1, world=b["world"],
                          dist=b["dist"], card=b["card"], lens=b["lens"], roll=b.get("roll", 0.0),
-                         key=b.get("key", 1.75), emission=b.get("emission", 0.8), note=b["note"]))
+                         key=b.get("key", 1.75), emission=b.get("emission", 0.8),
+                         silhouette=b.get("silhouette", False), note=b["note"]))
     json.dump(dict(fps=FPS, nframes=NFRAMES, beats=rows), open(a.json, "w"), indent=1)
     w = max(len(r["name"]) for r in rows)
     print("%-3s %-*s %6s %6s %5s %5s %5s %5s" % ("#", w, "beat", "from", "to", "secs", "dist", "lens", "roll"))

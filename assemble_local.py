@@ -11,6 +11,10 @@ import argparse, json, glob, os, shutil, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 STORY = os.path.dirname(HERE)
 
+# the narration comes out of ElevenLabs at -17 LUFS with peaks at -1.5 dBFS: 3 dB under what a feed plays at, so the
+# film sounds quiet beside everything around it. 3 dB up, then a limiter so the loudest syllables cannot clip.
+AUDIO_FILTER = "volume=3.0dB,alimiter=limit=0.841:level=false"
+
 
 def find_beats_json():
     """it sits beside the story, or beside this script once the story is copied out for CI"""
@@ -80,7 +84,7 @@ def main():
         cmd += ["-i", a.voice]
     cmd += ["-c:v", "copy"]
     if not a.video_only:
-        cmd += ["-c:a", "aac", "-b:a", "192k", "-shortest"]
+        cmd += ["-af", AUDIO_FILTER, "-c:a", "aac", "-b:a", "192k", "-shortest"]
     cmd += ["-movflags", "+faststart", a.out]
     print("+", " ".join(cmd))
     subprocess.run(cmd, check=True)

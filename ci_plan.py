@@ -18,7 +18,7 @@ def main():
     for (f0, f1), b in zip(T.bounds(), T.BEATS):
         if want and b["i"] not in want:
             continue
-        inc.append(dict(i=b["i"], name=b["name"], beat=b["i"], f0=f0, f1=f1, frames=f1 - f0 + 1,
+        inc.append(dict(i=b["i"], name=b["name"], beat=b["i"], f0=f0, f1=f1, frames=f1 - f0 + 1, off=f0 - 1,
                         dist=b["dist"], card=b["card"], lens=b["lens"], world=b["world"],
                         roll=b.get("roll", 0.0), emission=b.get("emission", 0.8), key=b.get("key", 1.75)))
     print(json.dumps({"include": inc}))

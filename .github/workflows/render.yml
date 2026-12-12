@@ -92,7 +92,10 @@ jobs:
             --push 0
 
       - name: finish (bloom, flash, form name)
-        run: python finish.py frames fin --timing cards/timing.json --film --offset ${{ matrix.f0 - 1 }}
+        run: |
+          # GitHub expressions have no arithmetic, so the plan job ships the offset (f0 - 1): it turns a file
+          # number back into an absolute frame number, which the flash values and the form names are keyed on
+          python finish.py frames fin --timing cards/timing.json --film --offset ${{ matrix.off }}
 
       - name: encode
         run: |

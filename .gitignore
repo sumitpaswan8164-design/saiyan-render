@@ -1,0 +1,8 @@
+cards/
+frames/
+fin/
+*.mp4
+blender-*/
+blender.tar.xz
+timing.json
+__pycache__/

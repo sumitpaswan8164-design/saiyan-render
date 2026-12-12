@@ -1,0 +1,144 @@
+name: render
+
+# One job per beat. A beat is a hard cut with its own camera, so nothing has to be keyframed and every job is
+# independent — which is what keeps each one under the 6 h cap. Beats are rendered, finished (bloom + flash +
+# the form name) and encoded to mp4 separately; the assemble job joins them and lays the narration underneath.
+
+on:
+  workflow_dispatch:
+    inputs:
+      pct:
+        description: "resolution as a % of 1080x1920 (40 = 432x768, 50 = 540x960)"
+        default: "40"
+      samples:
+        description: "Cycles samples per pixel"
+        default: "8"
+      beats:
+        description: "beat numbers, comma separated, or 'all'"
+        default: "all"
+
+env:
+  SAIYAN_RAD: "150"
+  BLENDER_VER: "5.3.1"
+  BLENDER_DIR: "blender-5.3.1-linux-x64"
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      count: ${{ steps.m.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: plan
+        id: m
+        run: |
+          M=$(python ci_plan.py --beats "${{ inputs.beats }}")
+          echo "matrix=$M" >> "$GITHUB_OUTPUT"
+          echo "count=$(echo "$M" | python -c 'import json,sys;print(len(json.load(sys.stdin)["include"]))')" >> "$GITHUB_OUTPUT"
+          echo "$M"
+
+  render:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20        # a public repo gets 20 concurrent free runners: all 19 beats go out in one wave
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg xz-utils \
+            libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libice6 libgomp1 libegl1
+          pip install --quiet pillow numpy
+
+      - name: blender ${{ env.BLENDER_VER }}
+        run: |
+          if [ ! -x "$BLENDER_DIR/blender" ]; then
+            curl -sSL -o blender.tar.xz \
+              "https://download.blender.org/release/Blender5.3/${BLENDER_DIR}.tar.xz"
+            tar -xf blender.tar.xz
+          fi
+          "$BLENDER_DIR/blender" --version | head -2
+
+      - name: paint beat ${{ matrix.beat }} cards
+        run: python seq.py cards --beat ${{ matrix.beat }} --renumber
+
+      - name: render beat ${{ matrix.beat }}
+        run: |
+          "$BLENDER_DIR/blender" -b -y --factory-startup -P scene.py -- \
+            --card "$PWD/cards" \
+            --out "$PWD/frames/f_####.png" \
+            --frames "1-${{ matrix.frames }}" \
+            --pct "${{ inputs.pct }}" \
+            --samples "${{ inputs.samples }}" \
+            --height "${{ matrix.card }}" \
+            --cam-y "-${{ matrix.dist }}" \
+            --lens "${{ matrix.lens }}" \
+            --roll "${{ matrix.roll }}" \
+            --emission "${{ matrix.emission }}" \
+            --push 0
+
+      - name: finish (bloom, flash, form name)
+        run: python finish.py frames fin --timing cards/timing.json --film --offset ${{ matrix.f0 - 1 }}
+
+      - name: encode
+        run: |
+          ffmpeg -y -hide_banner -loglevel warning \
+            -framerate 24 -start_number 1 -i fin/f_%04d.png \
+            -vf "scale=1080:1920:flags=lanczos" \
+            -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart \
+            "beat_${{ matrix.i }}.mp4"
+          ls -lh "beat_${{ matrix.i }}.mp4"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beat-${{ matrix.i }}
+          path: beat_${{ matrix.i }}.mp4
+          retention-days: 7
+
+  assemble:
+    needs: [plan, render]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          path: beats
+          pattern: beat-*
+          merge-multiple: true
+
+      - name: join the beats, lay the narration under them
+        run: |
+          ls -lh beats
+          : > list.txt
+          for i in $(seq 1 19); do
+            if [ -f "beats/beat_$i.mp4" ]; then echo "file 'beats/beat_$i.mp4'" >> list.txt; fi
+          done
+          cat list.txt
+          ffmpeg -y -hide_banner -loglevel warning -f concat -safe 0 -i list.txt -i voice/voice.wav \
+            -c:v copy -c:a aac -b:a 192k -shortest super-saiyan.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 super-saiyan.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: super-saiyan-final
+          path: super-saiyan.mp4
+          retention-days: 30

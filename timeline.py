@@ -48,10 +48,13 @@ BEATS = [
          world="field", key=1.75, note="the flash on 'boom', then gold hair, then the aura."),
     dict(i=8, name="hero-ss1", form="ss1", arms="forward", face="grit", dist=9.0, card=2.55, lens=85,
          world="field", key=1.75, note="hero pose, wide. First ladder rung."),
-    dict(i=9, name="fly", form="ss1", arms="forward", face="grit", roll=-72, dist=7.6, card=2.55, lens=95,
-         world="field", key=1.75, note="powers list: fly."),
-    dict(i=10, name="faster", form="ss1", arms="forward", face="grit", roll=-72, dist=7.2, card=2.55, lens=110,
-         world="field", key=1.75, note="powers list: faster than the eye."),
+    dict(i=9, name="fly", form="ss1", arms="forward", face="grit", roll=-9, dist=10.0, card=2.55, lens=95,
+         world="field", key=1.75,
+         note="powers list: fly. A 72-degree roll laid the card on its side: its bounding box came out 2.85 m wide "
+              "against a 1.52 m frame, so the head and legs were both cropped. 9 degrees reads as leaning into the "
+              "air and keeps the whole body in shot."),
+    dict(i=10, name="faster", form="ss1", arms="forward", face="grit", roll=-9, dist=9.8, card=2.55, lens=95,
+         world="field", key=1.75, note="powers list: faster than the eye. Same frame as the fly beat, tighter by 0.2 m."),
     dict(i=11, name="attacks", form="ss1", arms="forward", face="grit", dist=7.0, card=2.55, lens=105,
          world="field", key=1.75, note="powers list: attacks."),
     dict(i=12, name="sense", form="ss1", arms="ready", face="grin", dist=6.2, card=2.55, lens=110,

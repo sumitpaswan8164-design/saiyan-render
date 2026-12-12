@@ -137,14 +137,14 @@
    "f1": 772,
    "frames": 37,
    "world": "field",
-   "dist": 7.6,
+   "dist": 10.0,
    "card": 2.55,
    "lens": 95,
-   "roll": -72,
+   "roll": -9,
    "key": 1.75,
    "emission": 0.8,
    "silhouette": false,
-   "note": "powers list: fly."
+   "note": "powers list: fly. A 72-degree roll laid the card on its side: its bounding box came out 2.85 m wide against a 1.52 m frame, so the head and legs were both cropped. 9 degrees reads as leaning into the air and keeps the whole body in shot."
   },
   {
    "i": 10,
@@ -153,14 +153,14 @@
    "f1": 800,
    "frames": 28,
    "world": "field",
-   "dist": 7.2,
+   "dist": 9.8,
    "card": 2.55,
-   "lens": 110,
-   "roll": -72,
+   "lens": 95,
+   "roll": -9,
    "key": 1.75,
    "emission": 0.8,
    "silhouette": false,
-   "note": "powers list: faster than the eye."
+   "note": "powers list: faster than the eye. Same frame as the fly beat, tighter by 0.2 m."
   },
   {
    "i": 11,

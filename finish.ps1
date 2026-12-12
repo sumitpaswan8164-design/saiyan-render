@@ -18,22 +18,28 @@ param(
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
+# `-Also 111,222` binds as one comma-joined string, not two ids: split it back into separate runs
+$Also = @($Also | ForEach-Object { $_ -split ',' } | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
+
 if (-not $Run) {
     $Run = (gh run list --workflow render.yml --limit 1 --json databaseId --jq '.[0].databaseId' 2>$null)
     if (-not $Run) { throw "no render run found; dispatch one with: gh workflow run render.yml" }
 }
-Write-Host "waiting for run $Run..."
+Write-Host "waiting for run(s): $(@($Run) + $Also -join ', ')"
 
 # gh run watch dies on one transient API error and this sits for half an hour: poll, and treat "cannot reach the
-# API" as "not done yet".
-$s = $null
-for ($i = 0; $i -lt 400; $i++) {
-    try { $s = gh run view $Run --json status,conclusion 2>$null | ConvertFrom-Json } catch { }
-    if ($s -and $s.status -eq 'completed') { break }
-    Start-Sleep -Seconds 45
+# API" as "not done yet". Every run named has to finish: a partial run's artifacts are incomplete.
+$Runs = @($Run) + $Also
+foreach ($r in $Runs) {
+    $s = $null
+    for ($i = 0; $i -lt 400; $i++) {
+        try { $s = gh run view $r --json status,conclusion 2>$null | ConvertFrom-Json } catch { }
+        if ($s -and $s.status -eq 'completed') { break }
+        Start-Sleep -Seconds 45
+    }
+    if (-not $s -or $s.status -ne 'completed') { throw "run $r never finished" }
+    Write-Host "run $r finished: $($s.conclusion)"
 }
-if (-not $s -or $s.status -ne 'completed') { throw "run $Run never finished" }
-Write-Host "run $Run finished: $($s.conclusion)"
 
 New-Item -ItemType Directory -Force -Path $Beats | Out-Null
 Remove-Item $Beats -Recurse -Force          # start clean: this script rebuilds the set from the runs you name

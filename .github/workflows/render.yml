@@ -64,10 +64,18 @@ jobs:
             libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libice6 libgomp1 libegl1
           pip install --quiet pillow numpy
 
+      - name: blender cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.BLENDER_DIR }}
+          key: ${{ env.BLENDER_DIR }}-v1
+
       - name: blender ${{ env.BLENDER_VER }}
         run: |
+          # 19 jobs start at once and ask for the same 387 MB tarball: without retries some of them get a reset
+          # mid-download and the whole beat dies before it ever reaches the scene
           if [ ! -x "$BLENDER_DIR/blender" ]; then
-            curl -sSL -o blender.tar.xz \
+            curl -fSL --retry 6 --retry-all-errors --retry-delay 5 -o blender.tar.xz \
               "https://download.blender.org/release/Blender5.3/${BLENDER_DIR}.tar.xz"
             tar -xf blender.tar.xz
           fi

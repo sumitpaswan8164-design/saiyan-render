@@ -36,9 +36,24 @@ if (-not $s -or $s.status -ne 'completed') { throw "run $Run never finished" }
 Write-Host "run $Run finished: $($s.conclusion)"
 
 New-Item -ItemType Directory -Force -Path $Beats | Out-Null
+Remove-Item $Beats -Recurse -Force          # start clean: this script rebuilds the set from the runs you name
+New-Item -ItemType Directory -Force -Path $Beats | Out-Null
+# gh run download refuses to overwrite an existing file, and every run carries all 19 beats. So each run lands in its
+# own scratch folder and beats are copied into beats\ only if that beat has not been taken yet: runs are listed
+# newest first, so the newest render of a beat is the one that survives.
 foreach ($r in @($Run) + $Also) {
+    $tmp = Join-Path "tmp-runs" "$r"
+    Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
     Write-Host "collecting artifacts from $r"
-    gh run download $r -D $Beats 2>&1 | Select-Object -Last 2
+    gh run download $r -D $tmp 2>&1 | Where-Object { $_ -match "error" } | Select-Object -First 2
+    foreach ($f in Get-ChildItem $tmp -Recurse -Filter "beat_*.mp4") {
+        $i = [int](($f.BaseName -split "_")[1])
+        $dst = Join-Path $Beats "beat-$i"
+        if (Test-Path (Join-Path $dst "beat_$i.mp4")) { continue }
+        New-Item -ItemType Directory -Force -Path $dst | Out-Null
+        Copy-Item $f.FullName (Join-Path $dst "beat_$i.mp4")
+        Write-Host ("  beat {0} from {1}" -f $i, $r)
+    }
 }
 
 python assemble_local.py --beats $Beats --out $Out --voice voice/voice.wav

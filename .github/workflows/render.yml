@@ -127,7 +127,9 @@ jobs:
 
   assemble:
     needs: [plan, render]
-    if: always()
+    # a partial run (a few beats re-rendered) has no business joining a film from 2 of 19 pieces: it would fail on
+    # purpose and paint the run red. Only a full run assembles here; partial beats are collected locally.
+    if: always() && inputs.beats == 'all'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

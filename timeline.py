@@ -49,12 +49,12 @@ BEATS = [
     dict(i=8, name="hero-ss1", form="ss1", arms="forward", face="grit", dist=9.0, card=2.55, lens=85,
          world="field", key=1.75, note="hero pose, wide. First ladder rung."),
     dict(i=9, name="fly", form="ss1", arms="forward", face="grit", roll=-9, dist=10.0, card=2.55, lens=95,
-         world="field", key=1.75,
+         world="field", key=1.75, lift=0.9,
          note="powers list: fly. A 72-degree roll laid the card on its side: its bounding box came out 2.85 m wide "
               "against a 1.52 m frame, so the head and legs were both cropped. 9 degrees reads as leaning into the "
               "air and keeps the whole body in shot."),
     dict(i=10, name="faster", form="ss1", arms="forward", face="grit", roll=-9, dist=9.8, card=2.55, lens=95,
-         world="field", key=1.75, note="powers list: faster than the eye. Same frame as the fly beat, tighter by 0.2 m."),
+         world="field", key=1.75, lift=0.9, note="powers list: faster than the eye. Same frame as the fly beat, tighter by 0.2 m."),
     dict(i=11, name="attacks", form="ss1", arms="forward", face="grit", dist=7.0, card=2.55, lens=105,
          world="field", key=1.75, note="powers list: attacks."),
     dict(i=12, name="sense", form="ss1", arms="ready", face="grin", dist=6.2, card=2.55, lens=110,
@@ -150,7 +150,7 @@ def set_of(f):
     b, f0, f1 = beat_at(f)
     return dict(world=b["world"], dist=b["dist"], card=b["card"], lens=b["lens"], key=b.get("key", 1.75),
                 roll=b.get("roll", 0.0), emission=b.get("emission", 0.8),
-                silhouette=b.get("silhouette", False), beat=b["i"])
+                silhouette=b.get("silhouette", False), lift=b.get("lift", 0.0), beat=b["i"])
 
 
 # the question the film opens on, over the silhouette (beat 1 only)
@@ -184,7 +184,7 @@ def main():
         rows.append(dict(i=b["i"], name=b["name"], f0=f0, f1=f1, frames=f1 - f0 + 1, world=b["world"],
                          dist=b["dist"], card=b["card"], lens=b["lens"], roll=b.get("roll", 0.0),
                          key=b.get("key", 1.75), emission=b.get("emission", 0.8),
-                         silhouette=b.get("silhouette", False), note=b["note"]))
+                         silhouette=b.get("silhouette", False), lift=b.get("lift", 0.0), note=b["note"]))
     json.dump(dict(fps=FPS, nframes=NFRAMES, beats=rows), open(a.json, "w"), indent=1)
     w = max(len(r["name"]) for r in rows)
     print("%-3s %-*s %6s %6s %5s %5s %5s %5s" % ("#", w, "beat", "from", "to", "secs", "dist", "lens", "roll"))

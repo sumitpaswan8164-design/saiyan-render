@@ -33,6 +33,9 @@ ap.add_argument("--push", type=float, default=1.4, help="metres the camera creep
 ap.add_argument("--lens", type=float, default=85.0)
 ap.add_argument("--emission", type=float, default=0.8)
 ap.add_argument("--roll", type=float, default=0.0, help="degrees the card is rolled in its own plane")
+ap.add_argument("--lift", type=float, default=0.0,
+                help="metres the card floats above the ground (a flying shot); the camera rises 0.85x with it so the "
+                     "hair stays in frame, and the contact shadow below shrinks and fades with height")
 ap.add_argument("--key", type=float, default=1.75, help="the one shadow-casting sun; 0 leaves only sky light")
 ap.add_argument("--silhouette", action="store_true",
                 help="multiply the card's colour down to a dark shape: the opening shot, back-lit")
@@ -66,7 +69,7 @@ K.sun(200, 34, a.key, color="#ffeacb", angle=2.5, name="key")
 K.sun(20, 26, 0.8, color="#bcd4ff", angle=70, name="fill", shadow=False)
 
 # ---- camera: eye level, straight on, 50 mm, vertical ----
-bpy.ops.object.camera_add(location=(0, a.cam_y, 1.05))
+bpy.ops.object.camera_add(location=(0, a.cam_y, 1.05 + 0.85 * a.lift))
 cam = bpy.context.object
 cam.data.lens = a.lens
 cam.data.sensor_fit = "VERTICAL"
@@ -121,7 +124,7 @@ FOOT_SINK = 0.75 * (CARD_H / 7.4)      # the painted feet sit 0.75 head units ab
 
 
 def card_plane(path, name, behind=False, emis=None):
-    z0 = CARD_H / 2 - FOOT_SINK
+    z0 = CARD_H / 2 - FOOT_SINK + a.lift
     off = Vector((0, 0, 0))
     if behind:                      # push the glow plane away from the camera: coplanar cards fight and the glow wins
         off = (cam.matrix_world.to_quaternion() @ Vector((0, 0, -1))) * 0.03
@@ -220,7 +223,9 @@ def contact_shadow(rx=0.78, ry=0.44, opacity_=0.55):
 
 
 if not a.nocard and not a.noshadow:
-    contact_shadow()
+    # the blob is the character's shadow on the ground: from height it spreads out and fades
+    k = 1.0 / (1.0 + 0.45 * a.lift)
+    contact_shadow(rx=0.78 / k, ry=0.44 / k, opacity_=0.55 * k)
 
 # ---- render ----
 out_abs = os.path.abspath(a.out)

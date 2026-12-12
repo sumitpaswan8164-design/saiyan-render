@@ -98,6 +98,7 @@ jobs:
             --cam-y "-${{ matrix.dist }}" \
             --lens "${{ matrix.lens }}" \
             --roll "${{ matrix.roll }}" \
+            --lift "${{ matrix.lift }}" \
             --emission "${{ matrix.emission }}" \
             --key "${{ matrix.key }}" \
             $SIL \

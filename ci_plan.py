@@ -24,7 +24,7 @@ def main():
         # does not end framed twice as tight as it started.
         push = round(min(1.1, 0.30 * frames / T.FPS), 2)
         inc.append(dict(i=b["i"], name=b["name"], beat=b["i"], f0=f0, f1=f1, frames=frames, off=f0 - 1,
-                        push=push,
+                        push=push, lift=b.get("lift", 0.0),
                         dist=b["dist"], card=b["card"], lens=b["lens"], world=b["world"],
                         roll=b.get("roll", 0.0), emission=b.get("emission", 0.8), key=b.get("key", 1.75),
                         sil=b.get("silhouette", False)))

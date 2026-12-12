@@ -161,7 +161,7 @@ def card_plane(path, name, behind=False, emis=None):
         mix = nt.nodes.new("ShaderNodeMix")
         mix.data_type = "RGBA"
         mix.blend_type = "MIX"
-        mix.inputs[0].default_value = 0.985
+        mix.inputs[0].default_value = 0.96
         mix.inputs[7].default_value = (0.015, 0.015, 0.02, 1.0)
         nt.links.new(tex.outputs["Color"], mix.inputs[6])
         color_out = mix.outputs[2]

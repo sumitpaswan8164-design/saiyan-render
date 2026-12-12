@@ -20,6 +20,10 @@ Two things worth knowing before you change the workflow:
 - **`finish.py --offset (f0 - 1)`** turns a file number back into an absolute frame number, which is what the flash
   values (`cards/timing.json`) and the form-name lower thirds (`timeline.text_of`) are keyed on. Get this wrong and
   the beat renders with no name and no white-out.
+- **Every beat creeps in** (`ci_plan.py` sends a `push` per beat, 0.30 m/s of screen time, capped at 1.1 m). A card
+  is a still drawing: if the camera holds, the shot is a photograph for its whole length. The first full render ran
+  with `--push 0` and four shots — 6.8 s including the 3.5 s ending — came out frozen. `check_motion.py` now measures
+  every shot and fails the assemble job instead of shipping that.
 
 ## One-time setup
 
@@ -32,6 +36,20 @@ git add -A
 git commit -m "saiyan render"
 gh repo create saiyan-render --public --source . --push     # asks before creating
 ```
+
+## Joining the beats yourself
+
+The workflow's `assemble` job only sees the artifacts of *its own* run. When a run loses a few beats and you re-run
+just those, the beats live in two runs and no single `assemble` job can see all 19. `ci/assemble_local.py` joins
+whatever you have downloaded:
+
+```powershell
+gh run download <run> -D beats          # or -n beat-7 -D beats/beat-7 for one beat
+python ci/assemble_local.py --beats beats --out super-saiyan.mp4
+```
+
+It checks every beat's frame count against `beats.json` and refuses to join if one is short — a film with a silent
+hole is worse than an error. If two runs produced the same beat, the newer file wins.
 
 ## Rehearse a beat here first
 
